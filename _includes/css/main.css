@@ -185,6 +185,13 @@ section.success {
     background: #{{ site.color.primary }};
 }
 
+section.success a,
+section.success a:hover,
+section.success a:focus {
+    color: #fff;
+    text-decoration: underline;
+}
+
 @media(max-width:767px) {
     section {
         padding: 75px 0;

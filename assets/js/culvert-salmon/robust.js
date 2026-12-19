@@ -14,7 +14,7 @@ export default async function (fig) {
   const clamp = (v) => Math.max(lo, Math.min(hi, v));
 
   const legend = h("ul", { class: "legend" }, body);
-  [["key-dot", "var(--s1)", "Main specification"], ["key-dot", "var(--ink-3)", "Robustness check"], ["key-line", "var(--ref)", `Smallest detectable effect, ${fmtPct(mde)}`]].forEach(([k, c, t]) => {
+  [["key-dot", "var(--s1)", "Main specification"], ["key-dot", "var(--ink-3)", "Robustness check"], ["key-line", "var(--ref)", `MDE, ${fmtPct(mde)}`]].forEach(([k, c, t]) => {
     const li = h("li", {}, legend);
     h("span", { class: k, style: `background:${c}` }, li);
     h("span", { text: t }, li);
@@ -37,7 +37,7 @@ export default async function (fig) {
         h("div", { text: group, style: `grid-column:1/-1;font-size:12px;font-weight:650;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;padding:${group === "Main" ? 0 : 10}px 0 2px` }, grid);
       }
       h("div", { text: r.label, style: `font-size:14px;line-height:1.3;padding:${narrow ? "4px 0 0" : "4px 12px 4px 0"};${r.main ? "font-weight:650" : "color:var(--ink-2)"}` }, grid);
-      const svg = s("svg", { viewBox: `0 0 ${sw} 26`, height: 26, role: "img", tabindex: 0, "aria-label": `${r.label}: ${fmtPct(r.est)}${r.lo != null ? `, interval ${fmtPct(r.lo)} to ${fmtPct(r.hi)}` : ", no interval"}` }, grid);
+      const svg = s("svg", { viewBox: `0 0 ${sw} 26`, height: 26, role: "img", tabindex: 0, "aria-label": `${r.label}: ${fmtPct(r.est)}${r.lo != null ? `, 95% CI ${fmtPct(r.lo)} to ${fmtPct(r.hi)}` : ", no interval"}` }, grid);
       ticks.forEach((t) => s("line", { x1: x(lpOf(t)), x2: x(lpOf(t)), y1: 0, y2: 26, stroke: t === 0 ? "var(--axis)" : "var(--hairline)", "stroke-width": t === 0 ? 1.5 : 1 }, svg));
       s("line", { class: "ref-line", x1: x(mde), x2: x(mde), y1: 0, y2: 26 }, svg);
       const col = r.main ? "var(--s1)" : "var(--ink-3)";

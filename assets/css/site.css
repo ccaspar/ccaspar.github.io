@@ -141,10 +141,6 @@ p { margin: 0 0 1em; }
 .feature-body { padding: 32px; display: flex; flex-direction: column; }
 .feature-body h3 { font-size: 28px; margin-bottom: 12px; }
 .feature-body > p { color: var(--ink-2); }
-.feature-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 8px 0 20px; }
-.feature-stats div { border-top: 2px solid var(--hairline); padding-top: 8px; }
-.feature-stats dt { font-size: 13px; color: var(--ink-3); line-height: 1.35; }
-.feature-stats dd { margin: 4px 0 0; font-size: 22px; font-weight: 650; }
 .feature-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
 .feature-tags span { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); }
 .feature-cta { margin-top: auto; font-weight: 650; color: var(--link); }

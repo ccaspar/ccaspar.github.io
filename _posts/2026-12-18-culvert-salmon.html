@@ -8,13 +8,6 @@ card_image: /img/culvert-salmon-card.png
 card_alt: "Map of Washington: salmon streams in blue and corrected fish-passage barriers in orange"
 kicker: "Case study · Causal inference · Geospatial"
 summary: "Washington has corrected thousands of road culverts and other barriers that block migrating fish. I joined five public datasets, routed habitat along the stream network, and tested whether more salmon returned to spawn, and how sure public data lets anyone be."
-stats:
-  - label: Barrier corrections studied
-    value: "3,234"
-  - label: Change in spawners (95% CI −57% to +20%)
-    value: "−19%"
-  - label: Smallest effect the design could detect
-    value: "+110%"
 tags: [Python, Staggered difference-in-differences, River networks, Text parsing, Reproducible pipeline]
 script: /assets/js/culvert-salmon/main.js
 ---
@@ -47,19 +40,19 @@ script: /assets/js/culvert-salmon/main.js
   <section class="tldr" aria-labelledby="tldr-title">
     <h2 id="tldr-title" class="visually-hidden">The short answer</h2>
     <div class="tldr-hero">
-      <p class="tldr-label">Change in spawners, one generation after a population's habitat was substantially reopened</p>
+      <p class="tldr-label">ATT on spawner abundance, one generation or more after treatment</p>
       <p class="tldr-figure"><span data-n="att">−19%</span></p>
       <p class="tldr-ci">95% CI <span data-n="att_lo">−57%</span> to <span data-n="att_hi">+20%</span></p>
     </div>
     <dl class="tldr-tiles">
-      <div><dt>Smallest effect this design could reliably detect</dt><dd><span data-n="mde">+110%</span></dd></div>
+      <div><dt>Minimum detectable effect (MDE; α = 0.05, 80% power)</dt><dd><span data-n="mde">+110%</span></dd></div>
       <div><dt>Fixed sites with salmon habitat above them that still sit below a near-total barrier</dt><dd><span data-n="strand_blocked">27%</span></dd></div>
     </dl>
     <ul class="tldr-points">
-      <li><strong>No detectable change in spawner numbers.</strong> The estimate is negative but its interval
+      <li><strong>No significant effect on spawner abundance.</strong> The point estimate is negative and the 95% CI
         comfortably includes zero.</li>
-      <li><strong>"Not detected" is not "no effect."</strong> With public data the design can only reliably detect a
-        doubling of spawners. Smaller real effects could go unseen.</li>
+      <li><strong>"Not detected" is not "no effect."</strong> The MDE is roughly a doubling of spawners, so the
+        design is underpowered for smaller true effects.</li>
       <li><strong>The most useful finding is about the barriers.</strong> Many fixes open onto streams that are still
         blocked further down, so they can't help yet.</li>
     </ul>
@@ -165,19 +158,19 @@ script: /assets/js/culvert-salmon/main.js
   <p>Three choices carry the design.</p>
   <p><strong>Compare species within the same watershed and year.</strong> A culvert fix reopens habitat for some
     species and not others, depending on which use the stream above it. Comparing those species in the same watershed
-    and year removes floods, land use and anything else that hits a whole watershed. Statewide species-by-year
-    effects absorb ocean conditions and harvest. This is a triple difference. Because populations were treated at
+    and year removes floods, land use and anything else that hits a whole watershed. The untreated-outcome model has
+    stock, species × year and WRIA × year fixed effects; species × year absorbs ocean conditions and harvest. This is
+    a triple difference. Because populations were treated at
     different times, I use an imputation estimator built for staggered rollouts (Borusyak, Jaravel and Spiess), which
     avoids comparing late-treated populations against early-treated ones.</p>
-  <p><strong>Decide what counts as "treated" before looking at the fish.</strong> A population counts as treated
+  <p><strong>Define treatment before seeing outcomes.</strong> A population counts as treated
     once reopened habitat passes <span data-n="threshold">2.5%</span> of its mapped habitat, the median among exposed
     populations. I set it from the treatment data alone, before estimating anything.</p>
   <p><strong>Wait a generation.</strong> The offspring of fish that spawn in reopened habitat return as adults years
-    later, most often at age three for coho, four for Chinook and chum, and five for steelhead (from WDFW age data). The headline estimate averages the years from one
+    later, most often at age three for coho, four for Chinook and chum, and five for steelhead (from WDFW age data). The headline ATT averages event times from one
     generation after treatment onward.</p>
-  <p>The test of a design like this is whether treated and comparison populations moved together <em>before</em>
-    treatment. With the summed habitat measure they did not: treated populations looked depressed beforehand, and
-    the pre-trend test failed in all three designs (p ≤ <span data-n="v2_pre_p_max">0.02</span>). With habitat
+  <p>The key identifying assumption is parallel trends. With the summed habitat measure the pre-period leads were
+    not flat: treated populations looked depressed beforehand, and the joint pre-trend test failed in all three designs (p ≤ <span data-n="v2_pre_p_max">0.02</span>). With habitat
     measured on the network, the dip is gone (p = <span data-n="v3_pre_p_min">0.51</span>–<span data-n="v3_pre_p_max">0.76</span>).
     Toggle the two measures below.</p>
 </div>
@@ -185,8 +178,8 @@ script: /assets/js/culvert-salmon/main.js
 <figure class="viz" id="fig-event" aria-labelledby="fig-event-title">
   <div class="viz-head">
     <h2 class="viz-title" id="fig-event-title">With habitat measured on the network, the years before treatment sit near zero</h2>
-    <p class="viz-sub">Change in spawners relative to comparison populations, by years since reopened habitat passed
-      the threshold. Bars are 95% confidence intervals.</p>
+    <p class="viz-sub">Event-study estimates by event time (years since treatment). Bars are 95% confidence
+      intervals.</p>
   </div>
   <div class="viz-controls" data-controls></div>
   <div class="viz-body" data-chart></div>
@@ -197,41 +190,39 @@ script: /assets/js/culvert-salmon/main.js
 
 <div class="prose">
   <h2>The result</h2>
-  <p>One generation or more after treatment, spawner numbers in the <span data-n="n_treated">73</span> treated
-    populations were <span data-n="att">−19%</span> different from what the comparison predicts, with a 95% interval
-    from <span data-n="att_lo">−57%</span> to <span data-n="att_hi">+20%</span>. The comparison set includes
-    <span data-n="n_control">188</span> populations that never cross the threshold, across
+  <p>One generation or more after treatment, the ATT across the <span data-n="n_treated">73</span> treated
+    populations is <span data-n="att">−19%</span>, with a 95% CI from <span data-n="att_lo">−57%</span> to <span data-n="att_hi">+20%</span>. The never-treated comparison set has
+    <span data-n="n_control">188</span> populations, across
     <span data-n="n_clusters">37</span> watersheds.</p>
-  <p>With only <span data-n="n_clusters">37</span> watershed clusters, I don't rely on standard errors alone. The
-    whole analysis is re-run on resampled watersheds, and on random reassignments of which watersheds were treated
-    when. An estimate this far from zero comes up by chance in about a third of reassignments
-    (p = <span data-n="ri_p">0.31</span>).</p>
+  <p>With only <span data-n="n_clusters">37</span> watershed clusters, I don't rely on analytic standard errors. Intervals
+    come from a watershed cluster bootstrap, and I add randomization inference, permuting treatment timing across
+    species-by-watershed cells. The randomization-inference p-value is <span data-n="ri_p">0.31</span>.</p>
 </div>
 
 <figure class="viz" id="fig-ri" aria-labelledby="fig-ri-title">
   <div class="viz-head">
-    <h2 class="viz-title" id="fig-ri-title">The observed estimate is unremarkable next to random reassignments</h2>
-    <p class="viz-sub">Estimates from 499 reshufflings of treatment timing across species-by-watershed cells,
+    <h2 class="viz-title" id="fig-ri-title">The observed estimate sits well inside the randomization distribution</h2>
+    <p class="viz-sub">ATT estimates from 499 permutations of treatment timing across species-by-watershed cells,
       against the observed estimate.</p>
   </div>
   <div class="viz-body" data-chart></div>
-  <figcaption>Two-sided randomization-inference p-value: the share of reshuffled estimates at least as far from zero
+  <figcaption>Two-sided randomization-inference p-value: the share of permuted estimates at least as far from zero
     as the observed one. Source: <a href="https://github.com/ccaspar/wa_salmon/blob/main/reports/tables/randomization_draws.csv">randomization_draws.csv</a>.</figcaption>
 </figure>
 
 <div class="prose">
   <h2>How fragile is it?</h2>
-  <p>I wrote down the robustness checks before running them. Across <span data-n="rob_n">19</span> checks with
+  <p>The robustness checks were pre-specified. Across <span data-n="rob_n">19</span> checks with
     intervals, point estimates run from <span data-n="rob_min">−50%</span> to <span data-n="rob_max">+89%</span>, and
-    <span data-n="rob_zero">18</span> of the <span data-n="rob_n">19</span> intervals include zero. The one exception
+    <span data-n="rob_zero">18</span> of the <span data-n="rob_n">19</span> CIs include zero. The one exception
     measures treatment by counting corrected sites rather than habitat, which ignores how much habitat each fix opens
     and whether fish can reach it.</p>
 </div>
 
 <figure class="viz" id="fig-robust" aria-labelledby="fig-robust-title">
   <div class="viz-head">
-    <h2 class="viz-title" id="fig-robust-title">Almost every check lands in the same place: an interval that includes zero</h2>
-    <p class="viz-sub">Estimate and 95% interval for each pre-specified check. Hover a row for details.</p>
+    <h2 class="viz-title" id="fig-robust-title">Almost every check lands in the same place: a 95% CI that includes zero</h2>
+    <p class="viz-sub">Estimate and 95% CI for each pre-specified check. Hover a row for details.</p>
   </div>
   <div class="viz-body" data-chart></div>
   <figcaption>Each row re-runs the full bootstrap, so the main row's interval here comes from the main estimate's
@@ -240,8 +231,8 @@ script: /assets/js/culvert-salmon/main.js
 </figure>
 
 <div class="prose">
-  <p>Two choices move the answer most. The first is the comparison: a plain difference-in-differences against the
-    same species statewide gives <span data-n="did">+24%</span> (CI <span data-n="did_lo">−14%</span> to
+  <p>Two choices move the answer most. The first is the comparison: a standard difference-in-differences with only
+    stock and species × year fixed effects gives <span data-n="did">+24%</span> (CI <span data-n="did_lo">−14%</span> to
     <span data-n="did_hi">+60%</span>), the opposite sign. The second is the threshold. Counting any reopened habitat
     gives <span data-n="thr_any">+44%</span>; requiring the 75th percentile of exposure gives
     <span data-n="thr_p75">−29%</span>. The pre-trend test fails at both of those ends, and passes at the 25th
@@ -251,13 +242,13 @@ script: /assets/js/culvert-salmon/main.js
 <figure class="viz" id="fig-threshold" aria-labelledby="fig-threshold-title">
   <div class="viz-head">
     <h2 class="viz-title" id="fig-threshold-title">The sign depends on where "treated" starts</h2>
-    <p class="viz-sub">Estimate at each treatment threshold, with the pre-trend test at that threshold. Select a
+    <p class="viz-sub">ATT and 95% CI at each treatment threshold, with the pre-trend test at that threshold. Select a
       threshold for details.</p>
   </div>
   <div class="viz-controls" data-controls></div>
   <div class="viz-body threshold-layout" data-chart></div>
   <figcaption>Thresholds are shares of a population's mapped habitat reopened since 1949. A pre-trend p-value below
-    0.05 means treated and comparison populations were already diverging before treatment. Source:
+    0.05 rejects parallel pre-trends. Source:
     <a href="https://github.com/ccaspar/wa_salmon/blob/main/reports/tables/threshold_diagnostics.csv">threshold_diagnostics.csv</a>.</figcaption>
 </figure>
 
@@ -278,7 +269,7 @@ script: /assets/js/culvert-salmon/main.js
 
   <h2>How I worked</h2>
   <ul class="how-list">
-    <li><strong>Rules before results.</strong> The treatment threshold, the main specification and the robustness
+    <li><strong>Pre-specification.</strong> The treatment threshold, the main specification and the robustness
       checks were written down before any estimate. When I rebuilt the habitat measure, I wrote the new rules before
       running it.</li>
     <li><strong>Keep the first version.</strong> The summed-gain results are frozen and reported alongside the network

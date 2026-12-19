@@ -14,7 +14,7 @@ export default async function (fig) {
 
   const chart = h("div", {}, body);
   const readout = h("div", { class: "thr-readout", role: "status", "aria-live": "polite" }, body);
-  const svg = s("svg", { role: "img", "aria-label": "Estimate and 95% interval at four treatment thresholds" }, chart);
+  const svg = s("svg", { role: "img", "aria-label": "ATT and 95% CI at four treatment thresholds" }, chart);
   let W = 480;
   const H = 300;
   const m = { l: 74, r: 12, t: 16, b: 60 };
@@ -53,7 +53,7 @@ export default async function (fig) {
     item("Treated once reopened habitat passes", shareText(r));
     item("Treated populations", String(r.n_treated));
     item("Estimate", fmtPct(r.est));
-    item("95% interval", `${fmtPct(r.lo)} to ${fmtPct(r.hi)}`);
+    item("95% CI", `${fmtPct(r.lo)} to ${fmtPct(r.hi)}`);
     const dd = item("Pre-trend test", "");
     badge(dd, r.pretrend_p >= 0.05, `${r.pretrend_p >= 0.05 ? "Passes" : "Fails"}, p = ${r.pretrend_p < 0.001 ? "<0.001" : r.pretrend_p.toFixed(2)}`);
   }

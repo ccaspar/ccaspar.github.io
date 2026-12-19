@@ -18,13 +18,13 @@ export default async function (fig) {
   const p = ri.p; // from the analysis, computed on unrounded draws
 
   const legend = h("ul", { class: "legend" }, body);
-  [["var(--s1)", "At least as far from zero as observed"], ["var(--mute-mark)", "Closer to zero"]].forEach(([c, t]) => {
+  [["var(--s1)", "|estimate| ≥ |observed|"], ["var(--mute-mark)", "|estimate| < |observed|"]].forEach(([c, t]) => {
     const li = h("li", {}, legend);
     h("span", { class: "key-sq", style: `background:${c}` }, li);
     h("span", { text: t }, li);
   });
   const host = h("div", { style: "position:relative" }, body);
-  const svg = s("svg", { role: "img", "aria-label": `Histogram of ${draws.length} reshuffled estimates. ${Math.round(p * 100)}% are at least as far from zero as the observed ${fmtPct(obs)}.` }, host);
+  const svg = s("svg", { role: "img", "aria-label": `Randomization distribution: ${draws.length} permuted estimates. ${Math.round(p * 100)}% are at least as far from zero as the observed ${fmtPct(obs)}.` }, host);
   const tip = tooltip(host);
   let W = 700;
   const H = 280;
@@ -53,16 +53,16 @@ export default async function (fig) {
         d: `M${x0},${y(0)}V${top + r}Q${x0},${top} ${x0 + r},${top}H${x0 + bw - r}Q${x0 + bw},${top} ${x0 + bw},${top + r}V${y(0)}Z`,
         fill: ext ? "var(--s1)" : "var(--mute-mark)",
       }, svg);
-      path.addEventListener("pointermove", (e) => tip.show([{ strong: `${b.n} reshuffles` }, { text: `${fmtPct(b.a)} to ${fmtPct(b.b)}`, muted: true }], ...rel(e, host)));
+      path.addEventListener("pointermove", (e) => tip.show([{ strong: `${b.n} permutations` }, { text: `${fmtPct(b.a)} to ${fmtPct(b.b)}`, muted: true }], ...rel(e, host)));
       path.addEventListener("pointerleave", () => tip.hide());
     });
     s("line", { class: "baseline", x1: m.l, x2: W - m.r, y1: y(0), y2: y(0) }, svg);
     s("line", { x1: x(obs), x2: x(obs), y1: m.t - 6, y2: y(0), stroke: "var(--ink)", "stroke-width": 2 }, svg);
     s("text", { class: "annot-strong", x: x(obs) - 6, y: m.t - 12, "text-anchor": "end", text: `Observed ${fmtPct(obs)}` }, svg);
     s("line", { class: "ref-line", x1: x(-obs), x2: x(-obs), y1: m.t - 6, y2: y(0) }, svg);
-    s("text", { class: "ref-label", x: x(-obs) + 6, y: m.t - 12, text: "Mirror image" }, svg);
-    s("text", { class: "annot", x: m.l + 4, y: m.t + 4, text: `p = ${p.toFixed(2)}: ${Math.round(p * 100)}% of reshuffles are at least this far from zero` }, svg);
+    s("text", { class: "ref-label", x: x(-obs) + 6, y: m.t - 12, text: "Two-sided cutoff" }, svg);
+    s("text", { class: "annot", x: m.l + 4, y: m.t + 4, text: `RI p = ${p.toFixed(2)}` }, svg);
   }
   onWidth(host, (w) => { W = Math.max(320, w); draw(); });
-  tableView(fig, "Reshuffled estimates by bin", ["Bin", "Reshuffles"], bins.filter((b) => b.n).map((b) => [`${fmtPct(b.a)} to ${fmtPct(b.b)}`, String(b.n)]));
+  tableView(fig, "Permuted estimates by bin", ["Bin", "Permutations"], bins.filter((b) => b.n).map((b) => [`${fmtPct(b.a)} to ${fmtPct(b.b)}`, String(b.n)]));
 }

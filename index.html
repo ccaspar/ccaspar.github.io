@@ -25,11 +25,6 @@ layout: default
         <p class="eyebrow">{{ post.kicker }}</p>
         <h3>{{ post.title }}</h3>
         <p>{{ post.summary }}</p>
-        {% if post.stats %}
-        <dl class="feature-stats">
-          {% for s in post.stats %}<div><dt>{{ s.label }}</dt><dd>{{ s.value }}</dd></div>{% endfor %}
-        </dl>
-        {% endif %}
         <p class="feature-tags">{% for t in post.tags %}<span>{{ t }}</span>{% endfor %}</p>
         <span class="feature-cta">Read the case study <span aria-hidden="true">→</span></span>
       </div>

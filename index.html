@@ -1,3 +1,105 @@
 ---
 layout: default
 ---
+<section class="home-hero">
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <p class="eyebrow">{{ site.tagline }}</p>
+      <h1>Charles Caspar</h1>
+      <p class="lede">I build production machine learning and causal inference, from first idea to deployed
+        system, and I care about knowing how much the data can actually support.</p>
+      <ul class="hero-actions">
+        <li><a class="btn btn-primary" href="#work">See the work</a></li>
+        <li><a class="btn" href="{{ '/Charles_Caspar_Resume.pdf' | relative_url }}" target="_blank" rel="noopener">Résumé</a></li>
+        {% for s in site.social %}<li><a class="btn" href="{{ s.url }}" rel="noopener">{{ s.title }}</a></li>{% endfor %}
+      </ul>
+    </div>
+    <img class="hero-photo" src="{{ '/img/profile.png' | relative_url }}" alt="Portrait of Charles Caspar" width="260" height="292">
+  </div>
+</section>
+
+<section class="section" id="work">
+  <div class="wrap">
+    <h2 class="section-title">Featured work</h2>
+    {% for post in site.posts %}
+    <a class="feature-card" href="{{ post.url | relative_url }}">
+      <img class="feature-img" src="{{ post.card_image | relative_url }}" alt="{{ post.card_alt }}" width="1200" height="630" loading="lazy">
+      <div class="feature-body">
+        <p class="eyebrow">{{ post.kicker }}</p>
+        <h3>{{ post.title }}</h3>
+        <p>{{ post.summary }}</p>
+        {% if post.stats %}
+        <dl class="feature-stats">
+          {% for s in post.stats %}<div><dt>{{ s.label }}</dt><dd>{{ s.value }}</dd></div>{% endfor %}
+        </dl>
+        {% endif %}
+        <p class="feature-tags">{% for t in post.tags %}<span>{{ t }}</span>{% endfor %}</p>
+        <span class="feature-cta">Read the case study <span aria-hidden="true">→</span></span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section section-alt" id="about">
+  <div class="wrap">
+    <h2 class="section-title">About</h2>
+    <div class="about-grid">
+      <div>
+        <h3>At work</h3>
+        <p>I'm a data scientist with 8 years of experience building production machine learning, from first idea
+          to deployed system. On the product side, I've built and owned real-time bidding models serving millions
+          of daily predictions in two-sided marketplaces. That includes leading a full platform rebuild that saved
+          over $100k a year in infrastructure, developing models that doubled a product line's profit margin, and
+          building LLM pipelines for search-to-task matching.</p>
+        <p>On the marketing side, I've designed causal inference frameworks to measure incremental revenue across
+          paid and unpaid channels, run A/B tests for bid strategy optimization, and led research into what drives
+          brand lift for Google.</p>
+        <p>I enjoy owning the whole process: ideation, data acquisition, exploratory analysis, model development,
+          feature stores and ETL pipelines, CI/CD deployment, test design, automated retraining, monitoring and
+          reporting. I believe in staying close to stakeholders so the work stays tied to real business
+          outcomes.</p>
+        <p>I'm open to both full-time and consulting roles!</p>
+      </div>
+      <div>
+        <h3>At home</h3>
+        <p>I am passionate about the environment and love the outdoors. On weekends you can find me skiing,
+          swimming, or hiking depending on the season. When I'm not outside you'll find me watering my plants and
+          watching soccer. I am a guitar player and enjoy supporting the local music scene. Lastly, I studied the
+          French language during my school years and love the French culture! I'm always in search of a good
+          croissant. In my spare time, data science allows me to combine my analytical mindset and machine
+          learning skills with hobbies and projects at home.</p>
+        <p>Take a look at my <a href="https://github.com/ccaspar/">GitHub</a> to see some of my work, or download
+          my <a href="{{ '/Charles_Caspar_Resume.pdf' | relative_url }}" target="_blank" rel="noopener">résumé</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contact">
+  <div class="wrap narrow">
+    <h2 class="section-title">Contact</h2>
+    <p class="section-lede">Questions about a project, a role, or consulting work? Send a note.</p>
+    <form class="contact-form" action="{{ site.formspree }}" method="POST" novalidate>
+      <div class="field">
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required>
+        <p class="field-error" id="name-error" hidden>Please enter your name.</p>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="_replyto" type="email" autocomplete="email" required>
+        <p class="field-error" id="email-error" hidden>Please enter a valid email address.</p>
+      </div>
+      <div class="field">
+        <label for="message">Message</label>
+        <textarea id="message" name="message" rows="5" required></textarea>
+        <p class="field-error" id="message-error" hidden>Please enter a message.</p>
+      </div>
+      <input type="hidden" name="_subject" value="New message from ccaspar.github.io">
+      <input type="text" name="_gotcha" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn btn-primary" type="submit">Send</button>
+      <p class="form-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>

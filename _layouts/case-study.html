@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="{{ site.lang }}">
+{% include head.html %}
+<body class="case-study">
+  {% include nav.html %}
+  <main id="main">
+    <article>
+      {{ content }}
+    </article>
+  </main>
+  {% include footer.html %}
+  {% if page.script %}<script type="module" src="{{ page.script | relative_url }}"></script>{% endif %}
+</body>
+</html>

@@ -1,0 +1,302 @@
+---
+layout: case-study
+title: "Did fixing culverts bring salmon back?"
+description: "A causal study of 3,234 fish-passage barrier corrections in Washington and the salmon that spawn above them, built entirely from public data."
+permalink: /projects/culvert-salmon/
+image: /img/culvert-salmon-card.png
+card_image: /img/culvert-salmon-card.png
+card_alt: "Map of Washington: salmon streams in blue and corrected fish-passage barriers in orange"
+kicker: "Case study · Causal inference · Geospatial"
+summary: "Washington has corrected thousands of road culverts and other barriers that block migrating fish. I joined five public datasets, routed habitat along the stream network, and tested whether more salmon returned to spawn, and how sure public data lets anyone be."
+stats:
+  - label: Barrier corrections studied
+    value: "3,234"
+  - label: Change in spawners (95% CI −57% to +20%)
+    value: "−19%"
+  - label: Smallest effect the design could detect
+    value: "+110%"
+tags: [Python, Staggered difference-in-differences, River networks, Text parsing, Reproducible pipeline]
+script: /assets/js/culvert-salmon/main.js
+---
+<header class="cs-hero">
+  <div class="cs-hero-inner">
+    <p class="eyebrow">Case study · Causal inference · Washington State</p>
+    <h1>Did fixing culverts bring salmon back?</h1>
+    <p class="cs-dek">Washington has corrected <span data-n="n_fixed">3,234</span> road culverts, dams and other
+      barriers that block migrating salmon. I combined five public datasets to test whether more fish came back to
+      spawn above them, and to measure how confident the public data lets anyone be.</p>
+    <p class="cs-byline">Charles Caspar · December 2026 ·
+      <a href="https://github.com/ccaspar/wa_salmon">Code and data pipeline on GitHub</a></p>
+  </div>
+</header>
+
+<figure class="viz viz-wide" id="fig-map" aria-labelledby="fig-map-title">
+  <div class="viz-head">
+    <h2 class="viz-title" id="fig-map-title">Most corrections came after 2000, and tens of thousands of barriers remain</h2>
+    <p class="viz-sub">Corrected barriers (orange) and streams with mapped salmon or steelhead habitat (blue). Drag the
+      timeline or press play.</p>
+  </div>
+  <div class="viz-controls" data-controls></div>
+  <div class="viz-body" data-chart><p class="viz-loading">Loading map…</p></div>
+  <figcaption>Source: WDFW Fish Passage and Diversion Screening Inventory; WDFW Statewide Integrated Fish
+    Distribution; watershed (WRIA) boundaries from Ecology via WDFW. Grey dots: <span data-n="n_open">29,186</span>
+    sites the inventory lists as barriers today.</figcaption>
+</figure>
+
+<div class="prose">
+  <section class="tldr" aria-labelledby="tldr-title">
+    <h2 id="tldr-title" class="visually-hidden">The short answer</h2>
+    <div class="tldr-hero">
+      <p class="tldr-label">Change in spawners, one generation after a population's habitat was substantially reopened</p>
+      <p class="tldr-figure"><span data-n="att">−19%</span></p>
+      <p class="tldr-ci">95% CI <span data-n="att_lo">−57%</span> to <span data-n="att_hi">+20%</span></p>
+    </div>
+    <dl class="tldr-tiles">
+      <div><dt>Smallest effect this design could reliably detect</dt><dd><span data-n="mde">+110%</span></dd></div>
+      <div><dt>Fixed sites with salmon habitat above them that still sit below a near-total barrier</dt><dd><span data-n="strand_blocked">27%</span></dd></div>
+    </dl>
+    <ul class="tldr-points">
+      <li><strong>No detectable change in spawner numbers.</strong> The estimate is negative but its interval
+        comfortably includes zero.</li>
+      <li><strong>"Not detected" is not "no effect."</strong> With public data the design can only reliably detect a
+        doubling of spawners. Smaller real effects could go unseen.</li>
+      <li><strong>The most useful finding is about the barriers.</strong> Many fixes open onto streams that are still
+        blocked further down, so they can't help yet.</li>
+    </ul>
+  </section>
+
+  <h2>Why this is hard to answer</h2>
+  <p>Under a 2013 federal court injunction in <em>United States v. Washington</em>, the state must correct
+    state-owned culverts that block salmon, and counties, cities and private owners correct many more. Whether fish
+    <em>can</em> pass a corrected site is an engineering question. Whether more fish <em>return to spawn</em> is
+    harder to answer, for three reasons:</p>
+  <ul>
+    <li><strong>The outcome is noisy.</strong> Spawner counts swing widely from year to year with ocean conditions,
+      harvest and hatchery policy.</li>
+    <li><strong>Treatment is staggered over decades.</strong> Corrections ran from <span data-n="first_year">1955</span>
+      to <span data-n="last_year">2023</span>, and each population was exposed at a different time and by a
+      different amount.</li>
+    <li><strong>Repairs are not random.</strong> Watersheds are often prioritized <em>because</em> their fish were
+      declining, which can make a program look harmful when it isn't.</li>
+  </ul>
+  <p>The data were also never designed to be joined. Spawner counts come with stock names but no map, and the
+    barrier inventory records where a site is but not where it sits on the river network. Most of the work in this
+    project went into building those links, and checking them.</p>
+
+  <h2>Measuring the treatment: habitat fish can actually reach</h2>
+  <p>The obvious way to measure a population's exposure is to add up the habitat gained at each corrected site.
+    WDFW records that number, surveyed upstream to the natural end of the habitat. But it ignores every other barrier
+    still in place. A fix above a blocked culvert counts in full, and habitat above two fixed sites is counted twice.
+    In my first version of the analysis, that sum exceeded 100% of a population's mapped habitat for
+    <span data-n="v2_over100">15</span> stocks.</p>
+  <p>So I rebuilt the measure on WDFW's stream network of <span data-n="routes">199,945</span> routes, each naming the
+    stream it flows into. Every kilometre of habitat counts once, and is discounted by the passability of every barrier
+    between it and the sea. Try it on the small network below.</p>
+</div>
+
+<figure class="viz" id="fig-toy" aria-labelledby="fig-toy-title">
+  <div class="viz-head">
+    <h2 class="viz-title" id="fig-toy-title">A fix only helps if fish can get to it</h2>
+    <p class="viz-sub">Click a barrier to fix it, or click again to restore it. An illustration with made-up
+      distances, not data.</p>
+  </div>
+  <div class="viz-controls" data-controls></div>
+  <div class="viz-body toy-layout" data-chart></div>
+  <figcaption>Passability: a full barrier passes 0% of fish, a partial barrier 33%, a fixed site 100%. Reachable
+    habitat is each reach's length times the passability of every barrier below it.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Run on the real network, the same logic shows how often corrections are stranded. Of the
+    <span data-n="strand_n">1,485</span> corrected sites with mapped salmon habitat above them, only
+    <span data-n="strand_open">49%</span> have a fully open path to the sea.</p>
+</div>
+
+<figure class="viz" id="fig-strand" aria-labelledby="fig-strand-title">
+  <div class="viz-head">
+    <h2 class="viz-title" id="fig-strand-title">About half of fixed sites have a clear path to the sea</h2>
+    <p class="viz-sub">Corrected sites with salmon habitat upstream, by the worst barrier still downstream of them.</p>
+  </div>
+  <div class="viz-body" data-chart></div>
+  <figcaption>"Blocked" means a downstream barrier passes 1% of fish or fewer. Source: network routing of the WDFW
+    inventory; <a href="https://github.com/ccaspar/wa_salmon/blob/main/reports/tables/network_validation.json">network_validation.json</a>.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>A measure like this should be checked against something already known. The two dams on the Elwha River were
+    removed between 2011 and 2014. The routed measure picks that up: accessible Chinook habitat in the watershed goes from
+    <span data-n="elwha_chinook_2011">147</span> to <span data-n="elwha_chinook_2014">257</span> km.</p>
+</div>
+
+<figure class="viz" id="fig-elwha" aria-labelledby="fig-elwha-title">
+  <div class="viz-head">
+    <h2 class="viz-title" id="fig-elwha-title">The network measure sees the Elwha dam removals</h2>
+    <p class="viz-sub">Habitat reachable from the sea in the Elwha watershed (WRIA 18), by species.</p>
+  </div>
+  <div class="viz-controls" data-controls></div>
+  <div class="viz-body" data-chart></div>
+  <figcaption>Source: network routing of the WDFW inventory and SWIFD habitat. Values are kilometres of mapped
+    habitat, discounted by downstream passability.</figcaption>
+</figure>
+
+<div class="prose">
+  <h2>Linking fish to places</h2>
+  <p>Spawner counts are published per stock, such as "Upper Skagit Chinook", with no geography attached. WDFW does
+    publish a written description of where each stock spawns. I parse those descriptions for stream names, drop
+    streams that are named only to exclude them or to mark where spawning stops, and match the rest to mapped streams
+    to find each stock's watersheds. When the names point to more than one place, the stock is left out rather than
+    guessed. Every link keeps the sentence that produced it, so anyone can audit it.</p>
+</div>
+
+<figure class="viz viz-wide-md" id="fig-crosswalk" aria-labelledby="fig-crosswalk-title">
+  <div class="viz-head">
+    <h2 class="viz-title" id="fig-crosswalk-title">Every stock's location comes from WDFW's own words</h2>
+    <p class="viz-sub">Pick a stock to see the description, the stream names found in it, and the watersheds it
+      was linked to.</p>
+  </div>
+  <div class="viz-controls" data-controls></div>
+  <div class="viz-body xw-layout" data-chart></div>
+  <figcaption>Source: WDFW Salmonid Population Indicators (stock spawning distribution text). Descriptions longer
+    than 1,500 characters are cut short here.</figcaption>
+</figure>
+
+<div class="prose">
+  <h2>The comparison</h2>
+  <p>Three choices carry the design.</p>
+  <p><strong>Compare species within the same watershed and year.</strong> A culvert fix reopens habitat for some
+    species and not others, depending on which use the stream above it. Comparing those species in the same watershed
+    and year removes floods, land use and anything else that hits a whole watershed. Statewide species-by-year
+    effects absorb ocean conditions and harvest. This is a triple difference. Because populations were treated at
+    different times, I use an imputation estimator built for staggered rollouts (Borusyak, Jaravel and Spiess), which
+    avoids comparing late-treated populations against early-treated ones.</p>
+  <p><strong>Decide what counts as "treated" before looking at the fish.</strong> A population counts as treated
+    once reopened habitat passes <span data-n="threshold">2.5%</span> of its mapped habitat, the median among exposed
+    populations. I set it from the treatment data alone, before estimating anything.</p>
+  <p><strong>Wait a generation.</strong> The offspring of fish that spawn in reopened habitat return as adults years
+    later, most often at age three for coho, four for Chinook and chum, and five for steelhead (from WDFW age data). The headline estimate averages the years from one
+    generation after treatment onward.</p>
+  <p>The test of a design like this is whether treated and comparison populations moved together <em>before</em>
+    treatment. With the summed habitat measure they did not: treated populations looked depressed beforehand, and
+    the pre-trend test failed in all three designs (p ≤ <span data-n="v2_pre_p_max">0.02</span>). With habitat
+    measured on the network, the dip is gone (p = <span data-n="v3_pre_p_min">0.51</span>–<span data-n="v3_pre_p_max">0.76</span>).
+    Toggle the two measures below.</p>
+</div>
+
+<figure class="viz" id="fig-event" aria-labelledby="fig-event-title">
+  <div class="viz-head">
+    <h2 class="viz-title" id="fig-event-title">With habitat measured on the network, the years before treatment sit near zero</h2>
+    <p class="viz-sub">Change in spawners relative to comparison populations, by years since reopened habitat passed
+      the threshold. Bars are 95% confidence intervals.</p>
+  </div>
+  <div class="viz-controls" data-controls></div>
+  <div class="viz-body" data-chart></div>
+  <figcaption>Years before treatment: lead coefficients with clustered standard errors. Years after: imputation
+    estimates with watershed cluster-bootstrap intervals (<span data-n="boot">499</span> draws). Source:
+    <a href="https://github.com/ccaspar/wa_salmon/tree/main/reports/tables">reports/tables</a>.</figcaption>
+</figure>
+
+<div class="prose">
+  <h2>The result</h2>
+  <p>One generation or more after treatment, spawner numbers in the <span data-n="n_treated">73</span> treated
+    populations were <span data-n="att">−19%</span> different from what the comparison predicts, with a 95% interval
+    from <span data-n="att_lo">−57%</span> to <span data-n="att_hi">+20%</span>. The comparison set includes
+    <span data-n="n_control">188</span> populations that never cross the threshold, across
+    <span data-n="n_clusters">37</span> watersheds.</p>
+  <p>With only <span data-n="n_clusters">37</span> watershed clusters, I don't rely on standard errors alone. The
+    whole analysis is re-run on resampled watersheds, and on random reassignments of which watersheds were treated
+    when. An estimate this far from zero comes up by chance in about a third of reassignments
+    (p = <span data-n="ri_p">0.31</span>).</p>
+</div>
+
+<figure class="viz" id="fig-ri" aria-labelledby="fig-ri-title">
+  <div class="viz-head">
+    <h2 class="viz-title" id="fig-ri-title">The observed estimate is unremarkable next to random reassignments</h2>
+    <p class="viz-sub">Estimates from 499 reshufflings of treatment timing across species-by-watershed cells,
+      against the observed estimate.</p>
+  </div>
+  <div class="viz-body" data-chart></div>
+  <figcaption>Two-sided randomization-inference p-value: the share of reshuffled estimates at least as far from zero
+    as the observed one. Source: <a href="https://github.com/ccaspar/wa_salmon/blob/main/reports/tables/randomization_draws.csv">randomization_draws.csv</a>.</figcaption>
+</figure>
+
+<div class="prose">
+  <h2>How fragile is it?</h2>
+  <p>I wrote down the robustness checks before running them. Across <span data-n="rob_n">19</span> checks with
+    intervals, point estimates run from <span data-n="rob_min">−50%</span> to <span data-n="rob_max">+89%</span>, and
+    <span data-n="rob_zero">18</span> of the <span data-n="rob_n">19</span> intervals include zero. The one exception
+    measures treatment by counting corrected sites rather than habitat, which ignores how much habitat each fix opens
+    and whether fish can reach it.</p>
+</div>
+
+<figure class="viz" id="fig-robust" aria-labelledby="fig-robust-title">
+  <div class="viz-head">
+    <h2 class="viz-title" id="fig-robust-title">Almost every check lands in the same place: an interval that includes zero</h2>
+    <p class="viz-sub">Estimate and 95% interval for each pre-specified check. Hover a row for details.</p>
+  </div>
+  <div class="viz-body" data-chart></div>
+  <figcaption>Each row re-runs the full bootstrap, so the main row's interval here comes from the main estimate's
+    own bootstrap. Two rows have no interval. Source:
+    <a href="https://github.com/ccaspar/wa_salmon/blob/main/reports/tables/robustness.csv">robustness.csv</a>.</figcaption>
+</figure>
+
+<div class="prose">
+  <p>Two choices move the answer most. The first is the comparison: a plain difference-in-differences against the
+    same species statewide gives <span data-n="did">+24%</span> (CI <span data-n="did_lo">−14%</span> to
+    <span data-n="did_hi">+60%</span>), the opposite sign. The second is the threshold. Counting any reopened habitat
+    gives <span data-n="thr_any">+44%</span>; requiring the 75th percentile of exposure gives
+    <span data-n="thr_p75">−29%</span>. The pre-trend test fails at both of those ends, and passes at the 25th
+    percentile (<span data-n="thr_p25">+4%</span>) and at the median set in advance.</p>
+</div>
+
+<figure class="viz" id="fig-threshold" aria-labelledby="fig-threshold-title">
+  <div class="viz-head">
+    <h2 class="viz-title" id="fig-threshold-title">The sign depends on where "treated" starts</h2>
+    <p class="viz-sub">Estimate at each treatment threshold, with the pre-trend test at that threshold. Select a
+      threshold for details.</p>
+  </div>
+  <div class="viz-controls" data-controls></div>
+  <div class="viz-body threshold-layout" data-chart></div>
+  <figcaption>Thresholds are shares of a population's mapped habitat reopened since 1949. A pre-trend p-value below
+    0.05 means treated and comparison populations were already diverging before treatment. Source:
+    <a href="https://github.com/ccaspar/wa_salmon/blob/main/reports/tables/threshold_diagnostics.csv">threshold_diagnostics.csv</a>.</figcaption>
+</figure>
+
+<div class="prose">
+  <h2>What would actually answer the question</h2>
+  <p>Public data can't settle this, and the honest output of the project is to say so and to say what would. Two
+    things would change the picture:</p>
+  <ul>
+    <li><strong>Reach-level monitoring above and below corrected sites, started before construction.</strong> Counting
+      spawners in the reopened reaches themselves would measure the effect directly instead of inferring it from
+      whole-population totals.</li>
+    <li><strong>A barrier inventory that records each site's position on the stream network,</strong> and when each
+      remaining barrier was built. I could place <span data-n="placed_fixed">80%</span> of corrected sites on the
+      network; the rest, and the build dates, are assumptions.</li>
+  </ul>
+  <p>The stranding result is useful now. Corrections upstream of a still-blocking barrier deliver nothing until the
+    downstream barrier is fixed, so sequencing repairs from the sea upward matters as much as the number of repairs.</p>
+
+  <h2>How I worked</h2>
+  <ul class="how-list">
+    <li><strong>Rules before results.</strong> The treatment threshold, the main specification and the robustness
+      checks were written down before any estimate. When I rebuilt the habitat measure, I wrote the new rules before
+      running it.</li>
+    <li><strong>Keep the first version.</strong> The summed-gain results are frozen and reported alongside the network
+      results, not overwritten. Comparing them is how I found that the pre-trend failure came from the measure.</li>
+    <li><strong>Validate each link.</strong> The 250 m radius for assigning species to a site was tuned against the
+      2,143 sites that do list species. The network snapping distance was set from where stream names stop agreeing.
+      Routed habitat was checked against WDFW's field surveys and against the Elwha.</li>
+    <li><strong>Reproducible from scratch.</strong> Every raw source is pulled by code into dated snapshots with
+      checksums. <code>make all</code> rebuilds everything, and tests include recovering a known effect from
+      simulated data.</li>
+    <li><strong>The page is tested against the analysis.</strong> The charts are drawn from files exported by the
+      pipeline, and a check fails if any result quoted in the text differs from the result tables.</li>
+  </ul>
+
+  <h2>Data</h2>
+  <p class="data-list">All public, all pulled by code: WDFW Fish Passage and Diversion Screening Inventory (60,381
+    sites); WDFW Salmonid Population Indicators (spawner counts and spawning descriptions); Coordinated Assessments
+    natural-origin abundance (age at return); WDFW Statewide Integrated Fish Distribution (habitat by species); WDFW
+    LLID stream routes; Salmon Recovery Region and WRIA boundaries.</p>
+  <p class="cs-end"><a class="btn btn-primary" href="https://github.com/ccaspar/wa_salmon">See the code on GitHub</a></p>
+</div>

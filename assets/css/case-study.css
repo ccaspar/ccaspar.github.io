@@ -58,7 +58,7 @@
 .tldr-label { font-size: 15px; color: var(--ink-2); margin: 0 0 4px; max-width: 30em; line-height: 1.4; }
 .tldr-figure { font-size: 64px; font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; margin: 0; }
 .tldr-ci { color: var(--ink-2); font-size: 16px; margin: 4px 0 20px; }
-.tldr-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0 0 20px; }
+.tldr-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0 0 20px; }
 .tldr-tiles div { border-top: 2px solid var(--hairline); padding-top: 10px; }
 .tldr-tiles dt { font-size: 14px; line-height: 1.4; color: var(--ink-2); }
 .tldr-tiles dd { margin: 4px 0 0; font-size: 30px; font-weight: 650; }
@@ -115,6 +115,7 @@
 .legend li { display: inline-flex; align-items: center; gap: 6px; }
 .key-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .key-line { width: 16px; height: 2px; display: inline-block; border-radius: 1px; }
+.key-band { width: 14px; height: 12px; display: inline-block; border-radius: 2px; background: var(--surface-2); outline: 1px solid var(--hairline); }
 .key-sq { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 
 /* tooltip */

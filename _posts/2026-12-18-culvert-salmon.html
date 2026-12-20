@@ -7,7 +7,7 @@ image: /img/culvert-salmon-card.png
 card_image: /img/culvert-salmon-card.png
 card_alt: "Map of Washington: salmon streams in blue and corrected fish-passage barriers in orange"
 kicker: "Case study · Causal inference · Geospatial"
-summary: "Washington has corrected thousands of road culverts and other barriers that block migrating fish. I joined five public datasets, routed habitat along the stream network, and tested whether more salmon returned to spawn, and how sure public data lets anyone be."
+summary: "Washington has corrected thousands of road culverts and other barriers that block migrating fish. I joined five public datasets, routed habitat along the stream network, and tested whether more salmon returned to spawn. The expected effect turns out to be too small for spawner counts to measure, and the study shows what would."
 tags: [Causal inference, Randomization inference, Geospatial analysis, Entity resolution]
 script: /assets/js/culvert-salmon/main.js
 ---
@@ -45,16 +45,21 @@ script: /assets/js/culvert-salmon/main.js
       <p class="tldr-ci">95% CI <span data-n="att_lo">−57%</span> to <span data-n="att_hi">+20%</span></p>
     </div>
     <dl class="tldr-tiles">
-      <div><dt>Minimum detectable effect (MDE; α = 0.05, 80% power)</dt><dd><span data-n="mde">+110%</span></dd></div>
+      <div><dt>Effect implied by the habitat gains</dt><dd><span data-n="implied">+6%</span></dd></div>
+      <div><dt>Power to detect an effect that size</dt><dd><span data-n="power_implied">5%</span></dd></div>
       <div><dt>Fixed sites with salmon habitat above them that still sit below a near-total barrier</dt><dd><span data-n="strand_blocked">27%</span></dd></div>
     </dl>
     <ul class="tldr-points">
-      <li><strong>No significant effect on spawner abundance.</strong> The point estimate is negative and the 95% CI
-        comfortably includes zero.</li>
-      <li><strong>"Not detected" is not "no effect."</strong> The MDE is roughly a doubling of spawners, so the
-        design is underpowered for smaller true effects.</li>
-      <li><strong>The most useful finding is about the barriers.</strong> Many fixes open onto streams that are still
-        blocked further down, so they can't help yet.</li>
+      <li><strong>The expected effect is too small for spawner counts to measure.</strong> The 95% CI includes both
+        zero and the <span data-n="implied">+6%</span> the habitat gains imply. At that size the test rejects no more
+        often than its 5% false-positive rate, so "not detected" was the expected outcome whether or not corrections
+        work.</li>
+      <li><strong>The intervals do rule out large effects.</strong> The main design excludes effects above
+        <span data-n="att_hi">+20%</span>, and every design excludes effects above <span data-n="excl_all">+63%</span>.
+        Reopened habitat did not double spawners.</li>
+      <li><strong>Better measurement would answer it.</strong> Reach-level counts above and below corrected sites
+        measure the effect directly. Meanwhile, many fixes open onto streams still blocked further down, so they
+        can't help yet.</li>
     </ul>
   </section>
 
@@ -193,7 +198,8 @@ script: /assets/js/culvert-salmon/main.js
   <p>One generation or more after treatment, the ATT across the <span data-n="n_treated">73</span> treated
     populations is <span data-n="att">−19%</span>, with a 95% CI from <span data-n="att_lo">−57%</span> to <span data-n="att_hi">+20%</span>. The never-treated comparison set has
     <span data-n="n_control">188</span> populations, across
-    <span data-n="n_clusters">37</span> watersheds.</p>
+    <span data-n="n_clusters">37</span> watersheds. The interval contains both zero and the
+    <span data-n="implied">+6%</span> the habitat gains imply, so the data can't tell the two apart.</p>
   <p>With only <span data-n="n_clusters">37</span> watershed clusters, I don't rely on analytic standard errors. Intervals
     come from a watershed cluster bootstrap, and I add randomization inference, permuting treatment timing across
     species-by-watershed cells. The randomization-inference p-value is <span data-n="ri_p">0.31</span>.</p>
@@ -211,6 +217,34 @@ script: /assets/js/culvert-salmon/main.js
 </figure>
 
 <div class="prose">
+  <h2>What the study could detect</h2>
+  <p>A null result is only informative if the design could have detected a plausible effect. As a benchmark, I
+    computed the effect if spawners rose in proportion to the habitat they can now reach: about
+    <span data-n="implied">+6%</span> for the main design's treated populations and
+    <span data-n="implied_did">+18%</span> for the <span data-n="n_treated_did">135</span> in the simpler designs.</p>
+  <p>At those sizes, power is <span data-n="power_implied">5%</span> for the main design and
+    <span data-n="power_implied_simple_lo">16%</span>–<span data-n="power_implied_simple_hi">18%</span> for the simpler
+    ones. The main design's MDE is <span data-n="mde">+110%</span> (<span data-n="placebo_mde">+86%</span>
+    placebo-based), against <span data-n="mde_did">+57%</span> and <span data-n="mde_region">+63%</span> for the simpler
+    designs. It is large mainly because the within-watershed comparison keeps <span data-n="n_treated">73</span> of
+    <span data-n="n_treated_did">135</span> treated populations, not because its outcomes are noisier.</p>
+</div>
+
+<figure class="viz" id="fig-power" aria-labelledby="fig-power-title">
+  <div class="viz-head">
+    <h2 class="viz-title" id="fig-power-title">At the effect the habitat gains imply, no design has meaningful power</h2>
+    <p class="viz-sub">Probability that each design rejects zero, by true effect. Hover for values.</p>
+  </div>
+  <div class="viz-body" data-chart></div>
+  <figcaption>Solid lines: two-sided 5% test, normal approximation with each design's bootstrap standard error.
+    Dotted: the main design's power from the <span data-n="ri_draws">499</span> randomization draws, with no normality
+    assumption; this is valid because adding a known effect to the real panel shifts the estimate by exactly that
+    effect. Shaded: effects the habitat gains imply. Hollow markers: power at each design's implied effect. Source:
+    <a href="https://github.com/ccaspar/wa_salmon/blob/main/reports/tables/power_curve.csv">power_curve.csv</a>,
+    <a href="https://github.com/ccaspar/wa_salmon/blob/main/reports/tables/power_summary.json">power_summary.json</a>.</figcaption>
+</figure>
+
+<div class="prose">
   <h2>How fragile is it?</h2>
   <p>The robustness checks were pre-specified. Across <span data-n="rob_n">19</span> checks with
     intervals, point estimates run from <span data-n="rob_min">−50%</span> to <span data-n="rob_max">+89%</span>, and
@@ -225,8 +259,9 @@ script: /assets/js/culvert-salmon/main.js
     <p class="viz-sub">Estimate and 95% CI for each pre-specified check. Hover a row for details.</p>
   </div>
   <div class="viz-body" data-chart></div>
-  <figcaption>Each row re-runs the full bootstrap, so the main row's interval here comes from the main estimate's
-    own bootstrap. Two rows have no interval. Source:
+  <figcaption>Dashed line: the <span data-n="implied">+6%</span> the habitat gains imply for the main design. Each
+    row re-runs the full bootstrap, so the main row's interval here comes from the main estimate's own bootstrap. Two
+    rows have no interval. Source:
     <a href="https://github.com/ccaspar/wa_salmon/blob/main/reports/tables/robustness.csv">robustness.csv</a>.</figcaption>
 </figure>
 
@@ -254,8 +289,9 @@ script: /assets/js/culvert-salmon/main.js
 
 <div class="prose">
   <h2>What would actually answer the question</h2>
-  <p>Public data can't settle this, and the honest output of the project is to say so and to say what would. Two
-    things would change the picture:</p>
+  <p>More years of spawner counts would not settle this: to detect <span data-n="implied">+6%</span> with 80% power,
+    the main design would need roughly <span data-n="data_multiple">180</span> times today's data. Two things
+    would:</p>
   <ul>
     <li><strong>Reach-level monitoring above and below corrected sites, started before construction.</strong> Counting
       spawners in the reopened reaches themselves would measure the effect directly instead of inferring it from

@@ -7,6 +7,7 @@ const figures = {
   "fig-crosswalk": () => import("./crosswalk.js"),
   "fig-event": () => import("./event.js"),
   "fig-ri": () => import("./ri.js"),
+  "fig-power": () => import("./power.js"),
   "fig-robust": () => import("./robust.js"),
   "fig-threshold": () => import("./threshold.js"),
 };

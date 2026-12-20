@@ -2,7 +2,8 @@
 import { load, s, h, clear, linear, onWidth, tooltip, rel, tableView, lpOf, fmtTickPct, fmtPct } from "./lib.js";
 
 export default async function (fig) {
-  const { robustness: raw, mde } = await load("results.json");
+  const { robustness: raw, power } = await load("results.json");
+  const implied = lpOf(power.designs.ddd.implied_pct);
   const RENAME = { "v2 summed WDFW gain (imputed)": "Summed WDFW site gains (first version, imputed)", ">= 5 untreated years per stock": "At least 5 untreated years per stock" };
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const order = [...new Set(raw.map((r) => r.group))];
@@ -14,7 +15,7 @@ export default async function (fig) {
   const clamp = (v) => Math.max(lo, Math.min(hi, v));
 
   const legend = h("ul", { class: "legend" }, body);
-  [["key-dot", "var(--s1)", "Main specification"], ["key-dot", "var(--ink-3)", "Robustness check"], ["key-line", "var(--ref)", `MDE, ${fmtPct(mde)}`]].forEach(([k, c, t]) => {
+  [["key-dot", "var(--s1)", "Main specification"], ["key-dot", "var(--ink-3)", "Robustness check"], ["key-line", "var(--ref)", `Implied by habitat gains, ${fmtPct(implied)}`]].forEach(([k, c, t]) => {
     const li = h("li", {}, legend);
     h("span", { class: k, style: `background:${c}` }, li);
     h("span", { text: t }, li);
@@ -39,7 +40,7 @@ export default async function (fig) {
       h("div", { text: r.label, style: `font-size:14px;line-height:1.3;padding:${narrow ? "4px 0 0" : "4px 12px 4px 0"};${r.main ? "font-weight:650" : "color:var(--ink-2)"}` }, grid);
       const svg = s("svg", { viewBox: `0 0 ${sw} 26`, height: 26, role: "img", tabindex: 0, "aria-label": `${r.label}: ${fmtPct(r.est)}${r.lo != null ? `, 95% CI ${fmtPct(r.lo)} to ${fmtPct(r.hi)}` : ", no interval"}` }, grid);
       ticks.forEach((t) => s("line", { x1: x(lpOf(t)), x2: x(lpOf(t)), y1: 0, y2: 26, stroke: t === 0 ? "var(--axis)" : "var(--hairline)", "stroke-width": t === 0 ? 1.5 : 1 }, svg));
-      s("line", { class: "ref-line", x1: x(mde), x2: x(mde), y1: 0, y2: 26 }, svg);
+      s("line", { class: "ref-line", x1: x(implied), x2: x(implied), y1: 0, y2: 26 }, svg);
       const col = r.main ? "var(--s1)" : "var(--ink-3)";
       if (r.lo != null) {
         s("line", { x1: x(clamp(r.lo)), x2: x(clamp(r.hi)), y1: 13, y2: 13, stroke: col, "stroke-width": 2, "stroke-linecap": "round" }, svg);
